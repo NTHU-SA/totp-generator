@@ -1,96 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TOTP Generator</title>
-  <link rel="stylesheet" href="css/bulma-0.9.4.min.css">
-  <style>
-    [v-cloak] {
-      display: none;
-    }
-
-    html, body {
-      height: 100%;
-    }
-
-    body > footer {
-      position: sticky;
-      top: 100vh;
-    }
-
-    .footer {
-      padding: 2rem;
-    }
-
-    @media screen and (min-width: 1068px) {
-      .container {
-        max-width: 600px;
-        width: 600px;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <script defer src="js/assets/vue-3.4.20.global.prod.js"></script>
-  <script defer src="js/assets/otpauth-9.1.3.min.js"></script>
-  <script defer src="js/assets/clipboard-2.0.6.min.js"></script>
-  <script defer src="js/app.js?v=1.2"></script>
-
-  <section id="app" class="section" v-cloak>
-
-    <div class="container">
-
-      <h1 class="title">TOTP Token Generator</h1>
-
-      <div class="field">
-        <label class="label is-uppercase">Your Secret Key</label>
-        <div class="control">
-          <input class="input" type="text" v-model="secret_key" placeholder="The secret key (in base-32 format)">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TOTP Generator</title>
+    <link rel="stylesheet" href="css/bulma-0.9.4.min.css" />
+    <link rel="stylesheet" href="css/theme.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell">
+        <div class="brand">
+          <img
+            class="brand-logo"
+            src="img/banner.png"
+            alt="Lock icon"
+            width="300"
+            height="40"
+          />
+          <div>
+            <p class="brand-kicker">Secure</p>
+            <p class="brand-title">TOTP Generator</p>
+          </div>
         </div>
       </div>
+    </header>
 
-      <div class="field">
-        <label class="label is-uppercase">Number of Digits</label>
-        <div class="control">
-          <input class="input" type="text" v-model="digits" placeholder="Usually 6">
+    <script defer src="js/assets/vue-3.4.20.global.prod.js"></script>
+    <script defer src="js/assets/otpauth-9.1.3.min.js"></script>
+    <script defer src="js/assets/clipboard-2.0.6.min.js"></script>
+    <script defer src="js/app.js?v=1.3"></script>
+
+    <section id="app" class="app-shell" v-cloak>
+      <div class="container">
+        <div class="panel">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">Application</p>
+              <h1 class="headline">{{ displayName }}</h1>
+              <p class="muted">
+                Algorithm {{ algorithm }} · {{ digits }} digits · {{ period }}s
+              </p>
+            </div>
+            <button
+              class="ghost-btn"
+              @click="toggleSettings"
+              :aria-expanded="showSettings"
+              aria-controls="settings-panel"
+            >
+              {{ showSettings ? 'Close settings' : 'Settings' }}
+            </button>
+          </div>
+
+          <div class="token-grid">
+            <div>
+              <p class="token-label">One-time password</p>
+              <p class="token-value" id="token">{{ token }}</p>
+              <div class="meta-row">
+                <span>Updating in {{ updatingIn }}s</span>
+                <div
+                  class="progress-bar"
+                  role="progressbar"
+                  :aria-valuenow="progressPercent"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <div
+                    class="progress-fill"
+                    :style="{ width: progressPercent + '%' }"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div class="token-actions">
+              <button
+                :class="['primary-btn', { 'is-copied': copied }]"
+                id="clipboard-button"
+                data-clipboard-target="#token"
+                title="Copy token to clipboard"
+              >
+                {{ copyLabel }}
+              </button>
+            </div>
+          </div>
         </div>
+
+        <transition name="fade-slide">
+          <div class="panel" id="settings-panel" v-if="showSettings">
+            <div class="panel__header">
+              <div>
+                <p class="eyebrow">Settings</p>
+                <h2 class="headline">Configure generator</h2>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label">Application name</span>
+                <input
+                  class="field__input"
+                  type="text"
+                  v-model.trim="appName"
+                  placeholder="eg. Google Account"
+                />
+              </label>
+
+              <label class="field">
+                <span class="field__label">Secret key (Base32)</span>
+                <input
+                  class="field__input"
+                  type="text"
+                  v-model.trim="secret_key"
+                  placeholder="Secret key"
+                />
+              </label>
+
+              <label class="field">
+                <span class="field__label">Digits</span>
+                <input
+                  class="field__input"
+                  type="number"
+                  min="4"
+                  max="10"
+                  v-model.number="digits"
+                  placeholder="6"
+                />
+              </label>
+
+              <label class="field">
+                <span class="field__label">Period (seconds)</span>
+                <input
+                  class="field__input"
+                  type="number"
+                  min="10"
+                  max="90"
+                  step="5"
+                  v-model.number="period"
+                  placeholder="30"
+                />
+              </label>
+
+              <label class="field">
+                <span class="field__label">Algorithm</span>
+                <div class="select is-fullwidth">
+                  <select v-model="algorithm">
+                    <option
+                      v-for="option in availableAlgorithms"
+                      :key="option"
+                      :value="option"
+                    >
+                      {{ option }}
+                    </option>
+                  </select>
+                </div>
+              </label>
+            </div>
+            <p class="muted url-hint">
+              Settings stay synced with the URL so you can bookmark or share the
+              current configuration.
+            </p>
+          </div>
+        </transition>
       </div>
+    </section>
 
-      <div class="field">
-        <label class="label is-uppercase">Token Period (in seconds)</label>
-        <div class="control">
-          <input class="input" type="text" v-model="period" placeholder="Usually 30">
-        </div>
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <p class="muted">
+          Original Built by <a href="https://github.com/jaden/totp-generator">Dan Hersam</a></br>
+          Improved with ❤️ by NTHUSA IT Team
+        </p>
       </div>
-
-      <div class="content">
-        <span class="has-text-grey is-size-7">Updating in {{ updatingIn }} seconds</span>
-        <progress class="progress is-info is-small" v-bind:value="updatingIn" :max="period"></progress>
-      </div>
-
-      <div class="box">
-        <p class="title is-size-1 has-text-centered" id="token">{{ token }}</p>
-      </div>
-
-      <div class="control is-clearfix">
-        <a class="button is-large is-light is-pulled-right" id="clipboard-button" data-clipboard-target="#token" title="Copy token to clipboard">
-          <img src="img/clippy.svg" height="36" width="36">
-        </a>
-      </div>
-
-    </div>
-
-  </section>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="content has-text-centered">
-        Built by <a href="https://dan.hersam.com">Dan Hersam</a>. Source on <a href="https://github.com/jaden/totp-generator">Github</a>.
-      </div>
-    </div>
-  </footer>
-
-</body>
+    </footer>
+  </body>
 </html>
