@@ -1,28 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<!--
+THESIS: A focused browser workspace for generating the next required code, refusing decorative hero content.
+OWN-WORLD: Neutral Tool UI on white surfaces, fine borders, restrained purple-gray structure, and one purple action color.
+STORY: Recognize the application, read the current code, copy it, then reveal settings only when configuration changes are needed.
+FIRST VIEWPORT: NTHUSA header, concise task heading, and the live code panel with copy and timing controls in immediate reach.
+FORM: Brief-pinned replacement visual world; a single-purpose operating surface shaped from the supplied Neutral Tool UI.
+-->
+<html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TOTP Generator</title>
-    <link rel="stylesheet" href="css/bulma-0.9.4.min.css" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="在瀏覽器中即時產生、複製並設定 TOTP 一次性驗證碼。"
+    />
+    <title>TOTP 驗證碼產生器｜國立清華大學學生會</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="css/theme.css" />
   </head>
   <body>
     <header class="site-header">
-      <div class="shell">
+      <div class="shell header-inner">
         <div class="brand">
-          <img
-            class="brand-logo"
-            src="img/banner.png"
-            alt="Lock icon"
-            width="300"
-            height="40"
-          />
-          <div>
-            <p class="brand-kicker">Secure</p>
-            <p class="brand-title">TOTP Generator</p>
-          </div>
+          <a class="brand-logo-link" href="https://nthusa.tw" aria-label="國立清華大學學生會">
+            <img
+              class="brand-logo"
+              src="img/banner.png"
+              alt="國立清華大學學生會"
+              width="208"
+              height="28"
+            />
+          </a>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <p class="brand-title">TOTP 驗證碼產生器</p>
         </div>
+        <p class="privacy-note">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M12 3 5 6v5c0 4.6 2.9 8.9 7 10 4.1-1.1 7-5.4 7-10V6l-7-3Z"></path>
+            <path d="m9.5 12 1.7 1.7 3.5-3.8"></path>
+          </svg>
+          僅在瀏覽器內運算
+        </p>
       </div>
     </header>
 
@@ -31,119 +55,162 @@
     <script defer src="js/assets/clipboard-2.0.6.min.js"></script>
     <script defer src="js/app.js?v=1.3"></script>
 
-    <section id="app" class="app-shell" v-cloak>
-      <div class="container">
-        <div class="panel">
-          <div class="panel__header">
-            <div>
-              <p class="eyebrow">Application</p>
-              <h1 class="headline">{{ displayName }}</h1>
-              <p class="muted">
-                Algorithm {{ algorithm }} · {{ digits }} digits · {{ period }}s
-              </p>
-            </div>
-            <button
-              class="ghost-btn"
-              @click="toggleSettings"
-              :aria-expanded="showSettings"
-              aria-controls="settings-panel"
-            >
-              {{ showSettings ? 'Close settings' : 'Settings' }}
-            </button>
+    <main id="app" class="app-shell" v-cloak>
+      <div class="workspace">
+        <section class="task-intro" aria-labelledby="page-title">
+          <div>
+            <h1 id="page-title">產生一次性驗證碼</h1>
+            <p>驗證碼會依時間自動更新，複製後即可直接使用。</p>
           </div>
+          <button
+            class="button button-secondary"
+            type="button"
+            @click="toggleSettings"
+            :aria-expanded="showSettings"
+            aria-controls="settings-panel"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"></path>
+            </svg>
+            {{ showSettings ? '關閉設定' : '編輯設定' }}
+          </button>
+        </section>
 
-          <div class="token-grid">
-            <div>
-              <p class="token-label">One-time password</p>
-              <p class="token-value" id="token">{{ token }}</p>
-              <div class="meta-row">
-                <span>Updating in {{ updatingIn }}s</span>
+        <section class="generator-panel" aria-labelledby="application-name">
+          <header class="panel-header">
+            <div class="application-identity">
+              <span class="application-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                  <path d="M12 14v3"></path>
+                </svg>
+              </span>
+              <div>
+                <h2 id="application-name">{{ displayName }}</h2>
+                <p class="config-summary">
+                  {{ algorithm }} · {{ digits }} 位數 · 每 {{ period }} 秒更新
+                </p>
+              </div>
+            </div>
+            <span class="status-badge" :class="{ 'is-pending': token === '------' }">
+              <span class="status-dot" aria-hidden="true"></span>
+              {{ token === '------' ? '待設定' : '目前可用' }}
+            </span>
+          </header>
+
+          <div class="token-region">
+            <div class="token-content">
+              <p class="token-label">目前的一次性驗證碼</p>
+              <p class="token-value" id="token" aria-live="polite">{{ token }}</p>
+              <div class="timer-row">
+                <div class="timer-copy">
+                  <span>剩餘 {{ updatingIn }} 秒</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ period }} 秒週期</span>
+                </div>
                 <div
                   class="progress-bar"
                   role="progressbar"
                   :aria-valuenow="progressPercent"
                   aria-valuemin="0"
                   aria-valuemax="100"
+                  aria-label="目前驗證碼週期進度"
                 >
-                  <div
+                  <span
                     class="progress-fill"
-                    :style="{ width: progressPercent + '%' }"
-                  ></div>
+                    :style="{ transform: 'scaleX(' + progressPercent / 100 + ')' }"
+                  ></span>
                 </div>
               </div>
             </div>
-            <div class="token-actions">
-              <button
-                :class="['primary-btn', { 'is-copied': copied }]"
-                id="clipboard-button"
-                data-clipboard-target="#token"
-                title="Copy token to clipboard"
-              >
-                {{ copyLabel }}
-              </button>
-            </div>
+
+            <button
+              :class="['button button-primary copy-button', { 'is-copied': copied }]"
+              type="button"
+              id="clipboard-button"
+              data-clipboard-target="#token"
+              :aria-label="copied ? '已複製驗證碼' : '複製目前驗證碼'"
+            >
+              <svg v-if="!copied" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <rect x="8" y="8" width="11" height="11" rx="2"></rect>
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path d="m5 12 4 4L19 6"></path>
+              </svg>
+              {{ copied ? '已複製' : '複製驗證碼' }}
+            </button>
           </div>
-        </div>
+        </section>
 
         <transition name="fade-slide">
-          <div class="panel" id="settings-panel" v-if="showSettings">
-            <div class="panel__header">
+          <section class="settings-panel" id="settings-panel" v-if="showSettings" aria-labelledby="settings-title">
+            <header class="settings-header">
               <div>
-                <p class="eyebrow">Settings</p>
-                <h2 class="headline">Configure generator</h2>
+                <h2 id="settings-title">產碼設定</h2>
+                <p>修改設定後會立即更新驗證碼，並同步至目前網址。</p>
               </div>
-            </div>
+            </header>
 
             <div class="form-grid">
-              <label class="field">
-                <span class="field__label">Application name</span>
+              <label class="field field-wide">
+                <span class="field-label">應用程式名稱</span>
                 <input
-                  class="field__input"
+                  class="field-input"
                   type="text"
                   v-model.trim="appName"
-                  placeholder="eg. Google Account"
+                  placeholder="例如：Google 帳戶"
+                  autocomplete="off"
                 />
               </label>
 
-              <label class="field">
-                <span class="field__label">Secret key (Base32)</span>
+              <label class="field field-wide">
+                <span class="field-label">金鑰（Base32）</span>
                 <input
-                  class="field__input"
+                  class="field-input"
                   type="text"
                   v-model.trim="secret_key"
-                  placeholder="Secret key"
+                  placeholder="輸入 Base32 金鑰"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  aria-describedby="secret-hint"
                 />
+                <span class="field-hint" id="secret-hint">
+                  空格會在產碼時自動移除。
+                </span>
               </label>
 
               <label class="field">
-                <span class="field__label">Digits</span>
+                <span class="field-label">驗證碼位數</span>
                 <input
-                  class="field__input"
+                  class="field-input"
                   type="number"
                   min="4"
                   max="10"
+                  inputmode="numeric"
                   v-model.number="digits"
-                  placeholder="6"
                 />
               </label>
 
               <label class="field">
-                <span class="field__label">Period (seconds)</span>
+                <span class="field-label">更新週期（秒）</span>
                 <input
-                  class="field__input"
+                  class="field-input"
                   type="number"
                   min="10"
                   max="90"
                   step="5"
+                  inputmode="numeric"
                   v-model.number="period"
-                  placeholder="30"
                 />
               </label>
 
               <label class="field">
-                <span class="field__label">Algorithm</span>
-                <div class="select is-fullwidth">
-                  <select v-model="algorithm">
+                <span class="field-label">演算法</span>
+                <span class="select-wrap">
+                  <select class="field-input" v-model="algorithm">
                     <option
                       v-for="option in availableAlgorithms"
                       :key="option"
@@ -152,24 +219,48 @@
                       {{ option }}
                     </option>
                   </select>
-                </div>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="m7 9 5 5 5-5"></path>
+                  </svg>
+                </span>
               </label>
             </div>
-            <p class="muted url-hint">
-              Settings stay synced with the URL so you can bookmark or share the
-              current configuration.
-            </p>
-          </div>
+
+            <aside class="url-notice">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 11v5M12 8h.01"></path>
+              </svg>
+              <p>
+                <strong>設定會保存在網址中。</strong>
+                可將目前網址加入書籤；分享網址前，請確認收件者有權取得其中的金鑰。
+              </p>
+            </aside>
+          </section>
         </transition>
       </div>
-    </section>
+    </main>
 
     <footer class="site-footer">
       <div class="shell footer-grid">
-        <p class="muted">
-          Original Built by <a href="https://github.com/jaden/totp-generator">Dan Hersam</a></br>
-          Improved with ❤️ by NTHUSA IT Team
-        </p>
+        <section>
+          <h2>TOTP 驗證碼產生器</h2>
+          <p>由國立清華大學學生會資訊團隊維護的瀏覽器端驗證碼工具。</p>
+        </section>
+        <nav aria-label="快速連結">
+          <h2>快速連結</h2>
+          <a href="https://github.com/NTHU-SA/totp-generator">GitHub 原始碼</a>
+          <a href="https://github.com/NTHU-SA/totp-generator/issues">問題回報</a>
+        </nav>
+        <section>
+          <h2>開發者致謝</h2>
+          <p>
+            原始版本由
+            <a href="https://github.com/jaden/totp-generator">Dan Hersam</a>
+            建立。
+          </p>
+        </section>
+        <p class="copyright">© 2026 國立清華大學學生會</p>
       </div>
     </footer>
   </body>
