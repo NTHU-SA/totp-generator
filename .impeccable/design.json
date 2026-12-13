@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T15:24:10+08:00",
+  "title": "Design System: NTHU Student Association TOTP Generator",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Workbench Purple",
+        "canonical": "#6E619C",
+        "tonalRamp": ["#242033", "#39344D", "#4D4076", "#5A4F81", "#6E619C", "#9991BD", "#B8B3CF", "#EEEBF8"]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#141317", "#242329", "#4D4D4E", "#6C6C6D", "#A4A4A6", "#DCDBE6", "#F3F3F7", "#FFFFFF"]
+      },
+      "footer-bg": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink",
+        "canonical": "#303031",
+        "tonalRamp": ["#0B0B0E", "#141317", "#222224", "#303031", "#4D4D4E", "#717173", "#A4A4A6", "#F1F3F5"]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Task Headline",
+        "purpose": "Short task titles and page headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanatory copy, field values, notices, and footer text."
+      },
+      "label": {
+        "displayName": "Control Label",
+        "purpose": "Buttons, field labels, and status text."
+      }
+    },
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "100ms ease-in-out",
+        "purpose": "Default color and progress state transitions."
+      },
+      {
+        "name": "panel-reveal",
+        "value": "160ms ease-out",
+        "purpose": "Reveal and collapse the settings panel."
+      }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "992px" },
+      { "name": "single-column", "value": "768px" },
+      { "name": "mobile", "value": "520px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single main action in a task region.",
+      "html": "<button class=\"ds-button-primary\">複製驗證碼</button>",
+      "css": ".ds-button-primary{min-height:36px;border:1px solid #6E619C;border-radius:6px;padding:0 14px;background:#6E619C;color:#fff;font:500 14px/1 Inter,'Noto Sans TC',sans-serif;cursor:pointer}.ds-button-primary:hover{background:#5D4F8B;border-color:#5D4F8B}.ds-button-primary:focus-visible{outline:2px solid #6E619C;outline-offset:2px}.ds-button-primary:active{background:#4D4076;border-color:#4D4076}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A neutral secondary action such as opening settings.",
+      "html": "<button class=\"ds-button-secondary\">編輯設定</button>",
+      "css": ".ds-button-secondary{min-height:36px;border:1px solid #2D26501F;border-radius:6px;padding:0 14px;background:#fff;color:#4D4D4E;font:500 14px/1 Inter,'Noto Sans TC',sans-serif;cursor:pointer}.ds-button-secondary:hover{background:#F3F3F7;color:#303031}.ds-button-secondary:focus-visible{outline:2px solid #6E619C;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labeled field for generator configuration.",
+      "html": "<input class=\"ds-input\" aria-label=\"Application name\" value=\"TOTP Token\" />",
+      "css": ".ds-input{width:100%;height:36px;border:1px solid #2D26501F;border-radius:6px;padding:0 12px;background:#fff;color:#303031;font:400 15px/1 Inter,'Noto Sans TC',sans-serif;outline:none}.ds-input:focus{border-color:#6E619C;box-shadow:0 0 0 2px #6E619C2E}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "description": "A compact semantic state with a dot and visible label.",
+      "html": "<span class=\"ds-status\"><span class=\"ds-status-dot\"></span>目前可用</span>",
+      "css": ".ds-status{display:inline-flex;min-height:28px;align-items:center;gap:8px;border-radius:4px;padding:2px 8px;background:#E5F5EB;color:#16884F;font:500 14px/1.4 Inter,'Noto Sans TC',sans-serif}.ds-status-dot{width:8px;height:8px;border-radius:9999px;background:#5CC184}"
+    },
+    {
+      "name": "Generator Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The main bordered workspace containing application state and the current code.",
+      "html": "<section class=\"ds-panel\"><strong>目前的一次性驗證碼</strong><div class=\"ds-code\">123456</div></section>",
+      "css": ".ds-panel{border:1px solid #2D26501F;border-radius:8px;padding:24px;background:#fff;color:#4D4D4E;font:400 15px/1.6 Inter,'Noto Sans TC',sans-serif}.ds-code{margin-top:8px;color:#303031;font:600 56px/1.15 Inter,'Noto Sans TC',sans-serif;font-variant-numeric:tabular-nums slashed-zero;letter-spacing:.1em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Neutral Workbench",
+    "overview": "A flat, task-first operating surface built from white space, neutral text, fine borders, and one restrained purple accent. The current code remains the visual and interaction priority.",
+    "keyCharacteristics": [
+      "White panels separated with fine borders",
+      "One purple UI accent",
+      "Visible, semantic status text",
+      "Task-first responsive hierarchy",
+      "Inter and Noto Sans TC typography"
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Primary purple may identify the main action, focus, progress, and selection. Do not use it as a large decorative field.",
+        "section": "colors"
+      },
+      {
+        "name": "The Legibility Rule",
+        "body": "Keep full Chinese sentences at 14px or larger and do not rely on placeholders for required information.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do keep the current code, timer, and copy action in the first viewport.",
+      "Do use fine borders before shadows.",
+      "Do pair every state color with text or a value.",
+      "Do preserve the existing TOTP, clipboard, and URL synchronization behavior."
+    ],
+    "donts": [
+      "Don't add a decorative hero, gradient, or glass layer.",
+      "Don't use purple as a large background.",
+      "Don't hide labels in placeholders or communicate status by color alone.",
+      "Don't expose or rewrite the underlying secret or verification logic."
+    ]
+  }
+}
